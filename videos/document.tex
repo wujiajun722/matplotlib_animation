@@ -1,0 +1,689 @@
+\documentclass[15pt,twocolumn]{ctexart}
+\usepackage{amsmath, amsthm, amssymb, appendix, bm, graphicx, mathrsfs}
+\setlength{\headheight}{27pt}
+\usepackage{verbatim}
+\usepackage[hidelinks]{hyperref}
+\usepackage{listings} 
+\usepackage{xcolor} 
+\usepackage{subfigure}				%同时多个插图
+\usepackage{fontspec}
+\usepackage{asymptote}
+\usepackage{draftwatermark}         % 所有页加水印
+\usepackage{geometry}
+\usepackage{media9}
+\usepackage{multimedia}
+\geometry{a4paper,centering,scale=0.8}
+\usepackage{float}
+%\usepackage[firstpage]{draftwatermark} % 只有第一页加水印
+\SetWatermarkText{$W^uJ^{ia}J^{un}$}           % 设置水印内容
+%\SetWatermarkText{\includegraphics{fig/texlion.png}}         % 设置水印logo
+\SetWatermarkLightness{0.9}             % 设置水印透明度 0-1
+\SetWatermarkScale{1} 
+
+\usepackage{pifont}					%插入带有圈的数字例如\ding{172}
+
+\usepackage{fancyhdr} % 引入fancyhdr宏包
+\pagestyle{fancy} % 设置页面风格为fancy
+
+\input{embed_video.tex}
+
+\fancyfoot[C]{\thepage} % 在页脚中间设置页码
+\renewcommand{\headrulewidth}{0.4pt} % 页眉下方的横线粗细
+\renewcommand{\footrulewidth}{0pt} % 页脚横线粗细（这里设置为0pt表示没有横线）
+% 全局设置
+\lstdefinestyle{myStyle}{
+	language=Python,
+	basicstyle=\ttfamily, % 基本代码样式
+	keywordstyle=\color{blue},  % 关键字样式
+	stringstyle=\color{red},   % 字符串样式
+	commentstyle=\color{gray}, % 注释样式
+	morecomment=[l][\color{magenta}]{\#}, % Python注释样式
+	basicstyle={\tiny},
+	numbers=left, % 显示行号在左侧
+	numbersep=5pt, % 行号与文本之间的间距
+	frame=single, % 单边框
+	framerule=0.4pt, % 边框线条宽度
+	rulecolor=\color{black}, % 边框线条颜色
+	xleftmargin=0em, % 左边空白区域大小
+	breaklines=true, % 长行换行
+	showspaces=false, % 不显示空格符
+	showtabs=false, % 不显示制表符
+	tabsize=1, % 制表符占位数
+	backgroundcolor=\color{yellow!50},
+	aboveskip=5pt,
+	belowskip=5pt,
+	linewidth=1\linewidth,
+}
+
+\lstset{
+	style=myStyle,
+}
+
+\hypersetup{
+	hidelinks,
+	colorlinks = true,
+	allcolors=black,
+	pdfstartview=Fit,
+	breaklinks=true
+}
+
+
+\ctexset{
+	%chapter = {name = {第,章},number = \chinese{chapter}},
+	section = {name= {\S,、},number = \arabic{section}},
+	subsection = {name = {,、},number = \arabic{subsection}},
+	subsubsection = {name = {,、},number = \arabic{subsection}.\arabic{subsubsection}}
+}
+\title{\textbf{matplotlib画图笔记}}
+\author{$W^uJ^{ia}J^{un}$}
+\date{\today}
+\linespread{1.4}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{definition}[theorem]{定义}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{example}[theorem]{例}
+\newtheorem{proposition}[theorem]{命题}
+\renewcommand{\abstractname}{\Large\textbf{摘要}}
+
+
+\begin{document}
+	
+
+	\setcounter{page}{0}
+	\maketitle
+	\thispagestyle{empty}
+	\begin{abstract}
+		\begin{comment}\end{comment}
+		数形结合思想是通过数和形之间的对应关系和相互转化来解决问题的思想方法。它可以把抽象的数学语言、数量关系与直观的几何图形、位置关系结合起来，通过“以形助数”或“以数解形”，即通过抽象思维与形象思维的结合，来解决问题。
+		在中学阶段，学生动手画图的能力也是重要的需要培养的能力之一。而且很多时候，画图也是老师重要的一项工作。
+
+		正所谓由图可知，言简意赅。一图抵千言，动图胜万语。在物理中有很多插图，能否通过计算机，绘制出想要的动态图出来呢？matplotlib是可以起到作用的工具。结合python编程的语言，上手也比较方便，笔者将会在后文中，通过一系列的例子，展示如何通过matplotlib绘制一些动态图片。
+	
+		这里是摘要
+		\par\textbf{关键词：}
+		这里是关键字
+		\begin{comment}
+		python、matplotlib、ffmpeg、数形结合
+		\end{comment}
+		
+	\end{abstract}
+	
+	\newpage
+	
+	\pagenumbering{Roman}
+	\setcounter{page}{1}
+	\tableofcontents
+	\newpage
+	\setcounter{page}{1}
+	\pagenumbering{arabic}
+	
+	\section{简述}
+	
+	\subsection{Matplotlib简述}
+	Matplotlib是一个Python的2D绘图库，能够生成各种高质量的图形。
+
+	Matplotlib可以根据NumPy ndarray数组来绘制2D图像，其使用简单、代码清晰易懂。它提供了丰富的图表类型，如折线图、散点图、直方图等，并允许用户通过简单的代码生成这些图表。此外，Matplotlib还支持交互式环境，用户可以利用鼠标对生成的图形进行点击操作。
+
+	Matplotlib的图形组成包括Figure（画布）、Axes（绘图区或轴域区）、Axis（坐标系中的垂直轴与水平轴）以及Artist（画布上看到的所有元素，如文本对象、Line2D对象等）。用户可以通过配置这些元素来定制自己的图表。
+
+	\subsection{Numpy简述}
+
+	NumPy（Numerical Python）是一个用于科学计算的基础Python库，它提供了高性能的多维数组对象和用于处理这些数组的工具。其核心数据结构是ndarray对象，它是一个多维数组，可以存储单一数据类型的元素。相比Python的内置列表（list），ndarray在内存中连续存储数据，提供了更高的性能。ndarray支持多维数组，包括一维、二维和更高维度的数组。
+	
+	
+	下面是一个通过matplotlib和Numpy绘制三角函数的例子：
+	\lstinputlisting[language=python]{../code/eg.py}
+	\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\linewidth]{../figures/eg}
+	\caption{}
+	\label{fig:1-1-1}
+	\end{figure}
+	
+	\section{matplotlib相关配置}
+	\subsection{中文配置}
+	在matplotlib画出的图片中，如果想要添加文字，默认的是只能加英文的，如果想要添加中文。
+	必须要配置。配置的代码不需要一定弄懂，只需要写入到代码里就可以了。
+	\lstinputlisting[language=python]{../code/2-1.py}
+	\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\linewidth]{../figures/2-1}
+	\caption{}
+	\label{fig:2-1}
+	\end{figure}
+	\subsection{坐标轴}
+	在matplotlib里面配置坐标轴，显示成我们比较习惯的那种，x轴与y轴的形式，那也就是说：
+	需要把坐标轴的上边和右边去掉。用下面的一串代码可以实现：
+	\lstinputlisting[language=python]{../code/2-2.py}
+	\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\linewidth]{../figures/2-2}
+	\caption{}
+	\label{fig:2-2}
+	\end{figure}
+	\subsection{箭头配置}
+	在matplotlib图像里想要画几个箭头，可以通过arrow()函数或者是来添加，可以看下面这个例子：
+	\lstinputlisting[language=python]{../code/2-3.py}
+	\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\linewidth]{../figures/2-3}
+	\caption{}
+	\label{fig:2-3}
+	\end{figure}
+	\newpage
+	\section{matplotlib画函数图}
+	\subsection{基本函数}
+	\lstinputlisting[language=python]{../code/3-1.py}
+	\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\linewidth]{../figures/3-1}
+	\caption{}
+	\label{fig:3-1}
+	\end{figure}
+	\subsection{三角函数}
+	\subsubsection{三角函数平移}
+	以一个三角函数为例，如果有一个点，在这个图像上运动，自然不是画图，是生成一个视频，这个视频刚好可以插入到这个PDF文件里。
+	\lstinputlisting[language=python]{../code/3-2.py}
+	\embedvideo{\includegraphics[width=0.8\linewidth]{../figures/3-2}}{3-2.mp4}
+
+	\subsubsection{点在三角函数上移动}
+	\lstinputlisting[language=python]{../code/3-3.py}
+	\embedvideo{\includegraphics[width=0.8\linewidth]{../figures/3-3}}{3-3.mp4}
+
+	如果是想要把点的痕迹，保留下来，可以把点的坐标定义为列表。此时新增的数据添加到这个列表里面。
+	绘出的图即可保留痕迹。
+	\lstinputlisting[language=python]{../code/3-4.py}
+	\embedvideo{\includegraphics[width=0.8\linewidth]{../figures/3-4}}{3-4.mp4}
+
+	\subsubsection{三角函数拉伸}
+	\lstinputlisting[language=python]{../code/3-5.py}
+	\embedvideo{\includegraphics[width=0.8\linewidth]{../figures/3-5}}{3-5.mp4}
+
+	基本上可以看出，自变量x乘除一个数字，就是将这个函数进行拉伸，如果是自变量x加减一个数字，就是将函数图像进行水平平移。
+
+	\subsection{二次函数}
+	二次函数，表达式里面有一个顶点式，$y=a(x-h)^2+b$,这个式子，可以看到二次函数图像的顶点，就是$(h,b)$,在顶点处，这个二次函数图像来到最大或者最小。下面我们就用这个表达式来看下函数图像是如何变换的。
+	\subsubsection{二次函数平移}
+	\lstinputlisting[language=python]{../code/3-6.py}
+	\embedvideo{\includegraphics[width=0.8\linewidth]{../figures/3-6}}{3-6.mp4}
+	\subsubsection{二次函数拉伸}
+	\lstinputlisting[language=python]{../code/3-7.py}
+	\embedvideo{\includegraphics[width=0.8\linewidth]{../figures/3-7}}{3-7.mp4}
+
+	\subsection{函数切线}
+	下面我们研究一下，如何绘制圆锥曲线上的切线。切线的定义是：在函数图像上，切线是指在某一点处与函数图像相切的直线。
+
+	通过求导数可以找到该点的切线方程，例如，对于函数$y=f(x)$，在点$(x_0, f(x_0))$处的切线方程是:$y-f(x_0)=f'(x_0)(x-x_0)$。
+	而在这里，刚好python提供一个sympy库，可以很方便为我们计算出，某一个函数的导函数。
+	\lstinputlisting[language=python]{../code/3-8.py}
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.8\linewidth]{../figures/3-8}
+		\caption{}
+		\label{fig:3-8}
+	\end{figure}
+	\subsubsection{函数各点切线}
+	上图只能找到某一个点的切线，如果想要找到每一个点的切线，通过下面的例子可以实现：
+	\lstinputlisting[language=python]{../code/3-9.py}
+	\embedvideo{\includegraphics[width=0.8\linewidth]{../figures/3-9}}{3-9.mp4}
+	
+	或者点不移动，图水平移动。某个固定点的切线：
+	\lstinputlisting[language=python]{../code/3-10.py}
+	\embedvideo{\includegraphics[width=0.8\linewidth]{../figures/3-10}}{3-10.mp4}
+	\subsection{交点}
+	假定有两条曲线，如何寻找到这两条曲线之间的交点。可以用np.where()函数查找。
+	\lstinputlisting[language=python]{../code/3-11.py}
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.8\linewidth]{../figures/3-11}
+		\caption{}
+		\label{fig:3-11}
+	\end{figure}
+	\lstinputlisting[language=python]{../code/3-12.py}
+	\embedvideo{\includegraphics[width=0.8\linewidth]{../figures/3-12}}{3-12.mp4}
+
+
+
+
+	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+	\newpage
+	\section{matplotlib画圆锥曲线}
+	如果是画圆锥曲线，例如圆，椭圆，双曲线，抛物线，这里就不能简单用显函数$y=f(x)$的形式来描述函数，
+	这里提供两种画图的方式，一种是利用参数方程，另一种是可以利用隐函数。这两种方式都是matplotlib所支持的。
+	\subsection{参数方程画圆锥曲线}
+	\subsubsection{圆}
+	圆形的参数方程：
+	$\begin{cases}
+		x = r\cdot cos(\theta)\\
+		y = r\cdot sin(\theta)
+	\end{cases}$
+	下面用matplotlib画这种参数方程：
+	\lstinputlisting[language=python]{../code/4-1.py}
+	\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\linewidth]{../figures/4-1}
+	\caption{}
+	\label{fig:4-1}
+	\end{figure}
+
+	\subsubsection{椭圆}
+	椭圆的参数方程：
+	$\begin{cases}
+		x = a\cdot cos(\theta)\\
+		y = b\cdot sin(\theta)
+	\end{cases}$
+	a为长半轴，b为短半轴。我们这里假定a=4,b=2。
+	\lstinputlisting[language=python]{../code/4-2.py}
+	\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\linewidth]{../figures/4-2}
+	\caption{}
+	\label{fig:4-2}
+	\end{figure}
+	
+	\subsubsection{抛物线}
+	抛物线的参数方程为：
+	$\begin{cases}
+		x = 2pt^2\\
+		y = 2pt
+	\end{cases}$
+	我们这里可以假定p的值为0.5。
+	\lstinputlisting[language=python]{../code/4-3.py}
+	\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\linewidth]{../figures/4-3}
+	\caption{}
+	\label{fig:4-3}
+	\end{figure}
+
+	\subsubsection{双曲线}
+	抛物线的参数方程为：
+	$\begin{cases}
+		x = a\cdot sec(\theta)\\
+		y = b\cdot tan(\theta)
+	\end{cases}$
+	其中$\theta$的取值范围为：$(0,2\pi )$
+
+	\lstinputlisting[language=python]{../code/4-4.py}
+	\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\linewidth]{../figures/4-4}
+	\caption{}
+	\label{fig:4-4}
+	\end{figure}
+
+	\subsection{隐函数画圆锥曲线}
+	\subsubsection{隐函数画圆}
+	圆的隐函数：$\frac{x^2}{r^2} + \frac{y^2}{r^2} = 1$，这里假定半径r=2。
+	\lstinputlisting[language=python]{../code/4-5.py}
+	\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\linewidth]{../figures/4-5}
+	\caption{}
+	\label{fig:4-5}
+	\end{figure}
+	\subsubsection{隐函数画椭圆}
+	椭圆的隐函数：$\frac{x^2}{a^2} + \frac{y^2}{b^2} = 1$
+	\lstinputlisting[language=python]{../code/4-6.py}
+	\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\linewidth]{../figures/4-6}
+	\caption{}
+	\label{fig:4-6}
+	\end{figure}
+	\subsubsection{隐函数画抛物线}
+	抛物线的隐函数：$2px - y^2 = 0$
+	\lstinputlisting[language=python]{../code/4-7.py}
+	\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\linewidth]{../figures/4-7}
+	\caption{}
+	\label{fig:4-7}
+	\end{figure}
+	\subsubsection{隐函数画双曲线}
+	双曲线的隐函数：$\frac{x^2}{a^2} - \frac{y^2}{b^2} = 1$
+	\lstinputlisting[language=python]{../code/4-8.py}
+	\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\linewidth]{../figures/4-8}
+	\caption{}
+	\label{fig:4-8}
+	\end{figure}
+	\begin{comment}
+	\subsubsection{爱心函数}
+	\lstinputlisting[language=python]{../code/4-14.py}
+	\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.4\linewidth]{../figures/4-14}
+	\caption{}
+	\label{fig:4-14}
+	\end{figure}
+	\end{comment}
+	
+	\subsection{圆锥曲线上的动点图}
+	\subsubsection{圆上的动点}
+	\lstinputlisting[language=python]{../code/4-9.py}
+	\embedvideo{\includegraphics[width=0.8\linewidth]{../figures/4-9}}{4-9.mp4}
+	\subsubsection{椭圆上的动点}
+	\lstinputlisting[language=python]{../code/4-10.py}
+	\embedvideo{\includegraphics[width=0.8\linewidth]{../figures/4-10}}{4-10.mp4}
+
+	\subsubsection{抛物线的动点}
+	\lstinputlisting[language=python]{../code/4-11.py}
+	\embedvideo{\includegraphics[width=0.8\linewidth]{../figures/4-11}}{4-11.mp4}
+
+	\subsubsection{双曲线的动点}
+	\lstinputlisting[language=python]{../code/4-12.py}
+	\embedvideo{\includegraphics[width=0.8\linewidth]{../figures/4-12}}{4-12.mp4}
+
+
+
+	\subsection{圆锥曲线切线}
+	我们想要给圆锥曲线画切线，如果还是用之前画切线的方法，就会出一点点小问题，第一个就是函数毕竟不是显函数，相当于是给一个隐函数画切线，不方便求出导函数，这种情况怎么画切线呢？
+	我们可以用第二个思路，切线其实也就是图像上任意两点的连线，然后将这两个点相互无限趋近，这两个点确定的连线即为切线。
+	\begin{definition}
+		图像上两点的连线，当该两点相互无限趋近，这两点确定的直线即为图像的切线。
+	\end{definition}
+	按照这个思路，用matplotlib画切线，可以先自己写一个direction\_unit.py文件，在文件里再写入一个方法def()，这个方法def()可以根据输入的两个点坐标，绘制出这两个点方向所确定出来的单位向量。
+	\lstinputlisting[language=python]{../code/direction_unit.py}
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.8\linewidth]{../figures/direction_unit.png}
+		\caption{}
+		\label{fig:direction_unit.png}
+	\end{figure}
+	接着借用这个方法，就可以画出圆等圆锥曲线的切线了。
+	\subsubsection{圆的切线}
+	\lstinputlisting[language=python]{../code/4-13.py}
+	\embedvideo{\includegraphics[width=0.8\linewidth]{../figures/4-13}}{4-13.mp4}
+	以此类推，便可以画出其他圆锥曲线的切线。
+	% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+	\newpage
+	\section{振动方程和波动方程}
+	振动方程和波动方程是描述不同物理现象的数学表达式，两者之间有一定的联系与区别：
+
+	\begin{definition}
+		振动方程主要描述的是一个质点在任意时刻偏离平衡位置的位移。
+	\end{definition}
+	\begin{definition}
+		波动方程描述的是一系列质点在任意的位置，在任意时刻偏离平衡位置的位移。
+	\end{definition}
+	振动方程一般的形式是$x=f(t)$。波动方程的一般形式是$u = u(x,t)$(一维情况)，如果是更高维波动方程，则可以写成$u = u(x,y,t)$（二维）或者是$u = u(x,y,z,t)$（三维）
+	
+	SymPy是一个基于Python的符号计算库，它提供了强大的数学工具，用于进行各种符号计算。
+	SymPy可以进行代数运算、微积分、方程求解等符号计算。例如，它可以帮助用户简化复杂的数学表达式、求解代数方程、进行求导和积分等。
+	\lstinputlisting[language=python]{../code/5-1.py}
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.8\linewidth]{../figures/5-1.png}
+		\caption{}
+		\label{fig:5-1.png}
+	\end{figure}
+	下面我们就可以用sympy结合matplotlib画出一些微分方程的图像。
+	\subsection{一维机械振动}
+	\begin{theorem}
+		牛顿第二定律：物体的动量随时间的变化率与受力成正比
+	\end{theorem}
+	用公式表述为：$F = \frac{dp}{dt}$，如果质量考虑不变的情况下，可以写作为：$F = m\frac{d^2x}{dt^2}=ma$
+
+	从形式上就可以看出牛顿第二定律其实就是一个二阶微分方程。
+	\subsubsection{自由落体运动}
+	自由落体运动，物体受到的外力就是重力G。假定物体的重力等于$10N$,物体质量为$1kg$，求物体的位移图像：
+	$F=G=m\frac{d^2x}{dt^2}$
+	\lstinputlisting[language=python]{../code/5-2.py}
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.8\linewidth]{../figures/5-2.png}
+		\caption{}
+		\label{fig:5-2.png}
+	\end{figure}
+	有图可知，自由落体运动是一个加速的单方向的运动。
+
+	\subsubsection{弹簧振子}
+	假定在一个水平桌面上，有一个弹簧连接一个小球，这个小球只有弹簧施加的弹力作用，小球的运动情况应该如何？
+
+	根据牛顿第二定律，满足公式：$F = -kx = m\frac{d^2x}{dt^2}$
+	\lstinputlisting[language=python]{../code/5-3.py}
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.8\linewidth]{../figures/5-3.png}
+		\caption{}
+		\label{fig:5-3.png}
+	\end{figure}
+	有图可知，小球质量为$m=1$，弹簧的弹性系数为$k=\pi^2$,在初始位置为$A=10$的地方进行释放。最后可以得到位移x和速度v关于时间t的关系图形。$x=10\cos\left(\pi t\right)$和$v=-10\pi\sin(\pi t)$。经过理论推导，可以得到：
+	
+	$-kx=m\frac{d^2x}{dt^2}\longleftrightarrow \begin{cases}
+		x = A\cos(\sqrt{\frac{k}{m}} t)\\
+		v = A\sqrt{\frac{k}{m}}\sin(\sqrt{\frac{k}{m}} t)\\
+	\end{cases}$
+	
+	\subsubsection{阻尼振动}
+	如果振子的振动，受到阻力，这种振动称之为阻尼振动。此时一般受到的阻力会运动的方向相反，阻力大小与速度成正比。二阶微分方程可以写成是：$F = -kx-\gamma \frac{dx}{dt} = m\frac{d^2x}{dt^2}$
+	\lstinputlisting[language=python]{../code/5-4.py}
+	\begin{figure}[H]
+		\centering
+		\subfigure[减幅振动状态$\gamma=2$]{\includegraphics[width=0.4\linewidth]{../figures/5-4-2.png}}
+		\subfigure[过阻尼状态$\gamma=20$]{\includegraphics[width=0.4\linewidth]{../figures/5-4.png}}		
+		\caption{}
+		\label{fig:5-4.png}
+	\end{figure}
+	\subsection{二维机械振动}
+	\subsubsection{匀速圆周运动}
+	圆周运动可以理解为两个正交的机械振动叠加形成。即x轴有机械振动，y轴也有机械振动。参考圆的参数方程，重点是能够做匀速圆周运动的条件，初始条件，满足$x_0=r,v_{x0}=0,y_0=0,v_{y0}=r\omega$
+	，有了这些条件，则物体才会做圆周运动。
+	\begin{align*}
+		\begin{cases}
+			x = \cos(\theta) = r\cdot \cos(\omega t)\\
+			y = \sin(\theta) = r\cdot \sin(\omega t)\\
+		\end{cases}
+		\\
+		\begin{cases}
+			\frac{dx}{dt} = -r\cdot \omega\sin(\omega t)\\
+			\frac{dy}{dt} = r\cdot \omega\cos(\omega t)
+		\end{cases}\\
+		\begin{cases}
+			\frac{d^2x}{dt^2} = -r\cdot \omega^2\cos(\omega t)\\
+			\frac{d^2x}{dt^2} = -r\cdot \omega^2\sin(\omega t)
+		\end{cases}
+	\end{align*}
+	我们可以用matplotlib绘制一下，这两个二阶微分方程，都可以绘制出来。
+	\lstinputlisting[language=python]{../code/5-5.py}
+	\lstinputlisting[language=python]{../code/5-6.py}
+	\begin{figure}[H]
+		\centering
+		\subfigure[$x$轴]{\includegraphics[width=0.4\linewidth]{../figures/5-5.png}}
+		\subfigure[$y$轴]{\includegraphics[width=0.4\linewidth]{../figures/5-6.png}}
+		
+		\caption{}
+		\label{fig:5-6.png}
+	\end{figure}
+	将上面两端代码，合并成一个文件，就可以绘制x和y的坐标情况，让时间t变为帧数，就可以绘制动画。
+	\lstinputlisting{../code/5-7.py}
+	\embedvideo{\includegraphics[width=0.8\linewidth]{../figures/5-7}}{5-7.mp4}
+	\subsubsection{李萨如图像}
+	有了画圆的基础，在前面代码的基础上，进行修改，修改x或者y的三角函数中的$\varphi$ 值，就可以得到比萨如图像。
+	\lstinputlisting[language=python]{../code/5-8.py}
+	\begin{center}
+		\embedvideo{\includegraphics[width=0.3\linewidth]{../figures/5-8-1}}{5-8-1.mp4}
+		\embedvideo{\includegraphics[width=0.3\linewidth]{../figures/5-8-4}}{5-8-3.mp4}
+		\embedvideo{\includegraphics[width=0.3\linewidth]{../figures/5-8-6}}{5-8-4.mp4}		
+	\end{center}
+	\subsubsection{三维机械振动}
+	在z轴上，也添加一维振动，这样质点的运动就是三维的，相当于将李萨如图像扩展到了三维的情况。
+	\lstinputlisting[language=python]{../code/5-11.py}
+	\begin{center}
+		\embedvideo{\includegraphics[width=0.8\linewidth]{../figures/5-11}}{5-11.mp4}
+	\end{center}
+	\subsection{波动方程}
+	\subsubsection{一维行波}
+	理论推导可以求出，一维行波的波动方程$u$的表达式：$u(x,t) = A\cos\frac{2\pi}{\lambda}(x - vt)$。因为是$x-vt$，所以波的运动方向是向x轴正方向的。如果是$x-vt$，则波的运动方向是沿着x轴负方向。
+	\begin{align*}
+		u(x,t) = A\cos\frac{2\pi}{\lambda}(x - vt)
+	\end{align*}
+	\lstinputlisting[language=python]{../code/5-10.py}
+	\embedvideo{\includegraphics[width=0.8\linewidth]{../figures/5-10}}{5-10.mp4}
+	
+	\subsubsection{一维驻波}
+	假设此时有两列波幅相同，频率相同、传播方向相反的波，他们相互叠加后形成的特殊波形，这个就是驻波。其波形在空间中既不向左传播也不向右传播‌。
+	
+	右行波：波动方程为$u_1 = A\cos(\frac{2\pi t}{T} - \frac{2\pi x}{\lambda})$。
+	
+	左行波：波动方程为$u_2 = A\cos(\frac{2\pi t}{T} + \frac{2\pi x}{\lambda})$。
+	
+	将这两列波进行合成：可以得到合成波的公式：
+	\begin{align*}
+	u = u_1 + u_2 = 2A\cos(\omega_1 x)\cos(\omega_2 t)
+	\end{align*}
+
+	$\omega_1$决定了驻波波长$\lambda=\frac{2\pi}{\omega_1}$，$\omega_2$决定了驻波振动周期$T=\frac{2\pi}{\omega_2}$。
+
+	\lstinputlisting[language=python]{../code/5-9.py}
+	\embedvideo{\includegraphics[width=0.8\linewidth]{../figures/5-9}}{5-9.mp4}
+
+	\subsubsection{二维行波}
+	\lstinputlisting[language=python]{../code/5-13.py}
+	\embedvideo{\includegraphics[width=0.8\linewidth]{../figures/5-13}}{5-13.mp4}
+	
+	\newpage
+	\section{场}
+	\subsection{梯度场}
+	如何绘制梯度曲线，我之前想用梯度函数直接绘制，发现效果并不好，后面直接使用sympy的求偏导，效果就很好。直接计算x轴方向和y轴方向的偏导数，再结合streamplot()函数，就可以很好的绘制场线。
+	\lstinputlisting[language=python]{../code/6-1.py}
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.8\linewidth]{../figures/6-1.png}
+		\caption{}
+		\label{fig:6-1.png}
+	\end{figure}
+	有了画梯度场的基础，对函数进行修改，我们就可以绘制电场的电场线和磁场的磁感线。
+	\subsection{电场}
+	\subsubsection{电偶极子电场线}
+	\lstinputlisting[language=python]{../code/6-2.py}
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.8\linewidth]{../figures/6-2-1.png}
+		\caption{}
+		\label{fig:6-2-1.png}
+	\end{figure}
+	这里做了一个小处理，防止除以0的操作，在计算电势的时候我添加了一个微小量。因为点电荷这是一个物理模型，自然界中并不存在点电荷。这里可以理解为是一个金属球，金属球外表面均匀覆盖着一层电荷。
+	除了异种电荷，同种电荷的电场线也可以方便的绘制。
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.8\linewidth]{../figures/6-2-2.png}
+		\caption{}
+		\label{fig:6-2-2.png}
+	\end{figure}
+	画电场线，除了可以使用streamplot()函数，绘制场线还可以使用quiver()绘制箭头来表示场线。不过从效果上来看，笔者认为不如使用streamplot()画的场线好看。
+	\subsubsection{电场等势线}
+	一座高山，在平面上绘图的时候，有时候还需要添加登高线，那类似的，电势就像高山，如何画出电势的等势线出来呢。我们可以使用contour()或者contourf()函数。
+	\lstinputlisting[language=python]{../code/6-3.py}
+	\begin{figure}[H]
+		\centering
+		\subfigure[同种电荷]{\includegraphics[width=0.8\linewidth]{../figures/6-3-1.png}}
+		\subfigure[异种电荷]{\includegraphics[width=0.8\linewidth]{../figures/6-3-2.png}}
+		\caption{}
+		\label{fig:6-3-1.png}
+	\end{figure}
+
+	\lstinputlisting[language=python]{../code/6-5.py}
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.6\linewidth]{../figures/6-5.png}
+		\caption{}
+		\label{fig:6-5.png}
+	\end{figure}
+
+	\subsection{磁场}
+	\subsubsection{单根载流直导线的磁场}
+	\lstinputlisting[language=python]{../code/6-6.py}
+	\begin{figure}[H]
+		\centering
+		\subfigure[垂直纸面向里]{\includegraphics[width=0.8\linewidth]{../figures/6-6-2.png}}
+		\subfigure[垂直纸面向外]{\includegraphics[width=0.8\linewidth]{../figures/6-6.png}}
+		\caption{}
+		\label{fig:6-6.png}
+	\end{figure}
+	绘画磁场本来使用流线图就已经效果很好，但是如果是想要绘制3d图像，streamplot()函数绘制的流线图是无法在3d图里进行使用的。这个时候，不得已
+	就要用quiver()函数来绘制磁场。
+	\lstinputlisting[language=python]{../code/6-8.py}
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.8\linewidth]{../figures/6-8.png}
+		
+		\caption{}
+		\label{fig:6-8.png}
+	\end{figure}
+	有了quiver()就可以画一些3d效果的图了。
+	\lstinputlisting[language=python]{../code/6-9.py}
+	\begin{figure}[H]
+		\centering
+		\subfigure{\includegraphics[width=0.8\linewidth]{../figures/6-9-3.png}}
+		\subfigure{\includegraphics[width=0.8\linewidth]{../figures/6-9.png}}
+		% \subfigure{\includegraphics[width=0.45\linewidth]{../figures/6-9-2.png}}
+		\caption{}
+		\label{fig:6-9.png}
+	\end{figure}
+	\subsubsection{两个载流直导线的磁场}
+	这里需要解释一下，矩阵的运算，如果需要将某一个二维向量$v = \begin{bmatrix}x\\y\end{bmatrix}$，绕着原点(0,0)逆时针旋转90$^\circ$，公式为：
+	\begin{align*}
+		v_{rotated} = R(90^\circ  )\cdot v =\begin{bmatrix}0&-1\\1&0\end{bmatrix}\begin{bmatrix}x\\y\end{bmatrix}=\begin{bmatrix}-y\\x\end{bmatrix}
+	\end{align*}
+	所以代码中有一段旋转的矩阵运算。
+	\begin{lstlisting}
+		u = -Y
+		v = X
+	\end{lstlisting}
+	下面再举一个例子，如果是将某一些二维向量$v = \begin{bmatrix}x\\y\end{bmatrix}$，绕着(-1,0)逆时针旋转90$^\circ$：
+	\begin{align*}
+		v_{rotated} =& R(90^\circ  )\cdot (v - T) + T\\
+		&=\begin{bmatrix}0&-1\\1&0\end{bmatrix}\cdot (\begin{bmatrix}x\\y\end{bmatrix} - \begin{bmatrix}-1\\0\end{bmatrix}) + \begin{bmatrix}-1\\0\end{bmatrix} = \begin{bmatrix}0&-1\\1&0\end{bmatrix}\cdot (\begin{bmatrix}x+1\\y\end{bmatrix}) + \begin{bmatrix}-1\\0\end{bmatrix}\\
+		&=\begin{bmatrix}-y-1\\x+1\end{bmatrix}
+	\end{align*}
+	\lstinputlisting[language=python]{../code/6-10.py}
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.8\linewidth]{../figures/6-10.png}
+
+		\caption{}
+		\label{fig:6-10.png}
+	\end{figure}
+	有了上面的基础，就可以画出直导线不在原点(0,0)时候，周围的磁场了。甚至是通电螺线管磁场
+	\lstinputlisting[language=python]{../code/6-11.py}
+	\begin{figure}[H]
+		\centering
+		\subfigure[异向相斥]{\includegraphics[width=0.8\linewidth]{../figures/6-11-2.png}}
+		\subfigure[同向相吸]{\includegraphics[width=0.8\linewidth]{../figures/6-11.png}}
+		\caption{}
+		\label{fig:6-11.png}
+	\end{figure}
+	\subsubsection{单匝线圈周围磁场}
+	\lstinputlisting[language=python]{../code/6-12.py}
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.8\linewidth]{../figures/6-12.png}
+		\label{fig:6-12.png}
+	\end{figure}
+	\subsubsection{多匝线圈周围磁场}
+	\lstinputlisting[language=python]{../code/6-13.py}
+	\begin{figure}[H]
+		\centering
+		\subfigure[同名磁极相斥]{\includegraphics[width=0.8\linewidth]{../figures/6-13-1.png}}
+		\subfigure[异名磁极相吸]{\includegraphics[width=0.8\linewidth]{../figures/6-13.png}}
+		\caption{}
+		\label{fig:6-11.png}
+	\end{figure}
+	\subsubsection{磁场平面图}
+	\lstinputlisting[language=python]{../code/6-15.py}
+	\begin{figure}[H]
+		\centering
+		\subfigure[同名磁极相斥]{\includegraphics[width=0.8\linewidth]{../figures/6-15.png}}
+		\subfigure[异名磁极相吸]{\includegraphics[width=0.8\linewidth]{../figures/6-15-1.png}}
+		\caption{}
+		\label{fig:6-11.png}
+	\end{figure}
+
+	\newpage
+	
+	
+\end{document}
